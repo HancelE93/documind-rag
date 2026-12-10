@@ -49,3 +49,11 @@ as $$
   order by dc.embedding <=> query_embedding
   limit match_count;
 $$;
+
+
+-- Permissions for service_role (if automatic API grants are disabled)
+grant usage on schema public to service_role;
+grant all on table public.documents to service_role;
+grant all on table public.document_chunks to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function public.match_document_chunks(vector, uuid, int) to service_role;

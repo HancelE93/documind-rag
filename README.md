@@ -6,7 +6,7 @@
 ### Chat RAG con PDFs + Guardrails Determinísticos con `openloops-secret-guards`
 
 <p>
-  <strong>Aplicación Full-Stack de IA Generativa</strong> construida con <strong>Next.js 15</strong>, <strong>Supabase (<code>pgvector</code>)</strong> y <strong>Gemini 2.0 Flash</strong>.<br />
+  <strong>Aplicación Full-Stack de IA Generativa</strong> construida con <strong>Next.js 15</strong>, <strong>Supabase (<code>pgvector</code>)</strong> y <strong>Gemini 3.5 Flash Lite</strong>.<br />
   Intercepta y bloquea fugas de secretos (API keys, llaves privadas PEM, IBANs) e intentos de <em>Prompt Injection</em> <strong>antes</strong> de consumir tokens del LLM.
 </p>
 
@@ -31,7 +31,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.7" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/Supabase-pgvector-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase pgvector" />
-  <img src="https://img.shields.io/badge/Gemini-2.0_Flash-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini API" />
+  <img src="https://img.shields.io/badge/Gemini-3.5_Flash_Lite-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini API" />
   <img src="https://img.shields.io/badge/Security-openloops--secret--guards-E11D48?style=for-the-badge" alt="openloops-secret-guards" />
 </p>
 
@@ -55,9 +55,9 @@ flowchart LR
     A["👤 Usuario / PDF"] --> B["🛡️ openloops-secret-guards<br/>(API Keys, PEM, IBAN, Injection)"]
     B -->|"❌ Amenaza detectada"| C["🚫 Bloqueo Inmediato<br/>(0 tokens · Latencia en ms)"]
     B -->|"✅ Input seguro"| D{"¿Modo Live configurado?"}
-    D -->|"Sí (Supabase + Gemini)"| E["🔎 Supabase pgvector<br/>(text-embedding-004 · 768d)"]
+    D -->|"Sí (Supabase + Gemini)"| E["🔎 Supabase pgvector<br/>(gemini-embedding-001 · 768d)"]
     D -->|"No (Demo Instantáneo)"| F["⚡ Buscador Semántico Local<br/>(3 docs precargados + PDFs)"]
-    E --> G["🤖 Gemini 2.0 Flash<br/>(Respuesta con citas)"]
+    E --> G["🤖 Gemini 3.5 Flash Lite<br/>(Respuesta con citas)"]
     F --> G
 ```
 
@@ -78,9 +78,9 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Seguridad (`openloops-secret-guards`)** | ✅ 100% real en el servidor | ✅ 100% real en el servidor |
 | **Documentos precargados** | 3 documentos (Contrato SaaS, Factura Cloud, etc.) | Persistencia real en PostgreSQL |
-| **Subida de PDFs (`unpdf`)** | ✅ Extracción y chunking real | ✅ Extracción + Embeddings (`text-embedding-004`) |
+| **Subida de PDFs (`unpdf`)** | ✅ Extracción y chunking real | ✅ Extracción + Embeddings (`gemini-embedding-001`) |
 | **Búsqueda semántica** | Scorer local por fragmentos | Similitud coseno en Supabase `pgvector` |
-| **Generación de respuestas** | Síntesis determinística con citas | **Gemini 2.0 Flash** |
+| **Generación de respuestas** | Síntesis determinística con citas | **Gemini 3.5 Flash Lite** |
 
 ---
 
@@ -89,7 +89,7 @@ flowchart LR
 - **Framework:** Next.js 15 (App Router + Turbopack) & React 19
 - **Lenguaje:** TypeScript 5.7 (`strict` typechecking)
 - **Estilos e Iconos:** Tailwind CSS v4 & `lucide-react`
-- **IA & Embeddings:** Google Gemini API (`gemini-2.0-flash` & `text-embedding-004`)
+- **IA & Embeddings:** Google Gemini API (`gemini-3.5-flash-lite` & `gemini-embedding-001`)
 - **Base de Datos Vectorial:** Supabase (`@supabase/supabase-js` + `pgvector`)
 - **Procesamiento PDF:** `unpdf`
 - **Seguridad LLM:** `openloops` & `openloops-secret-guards`
@@ -103,7 +103,7 @@ documind-rag/
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── chat/route.ts      # Gate de seguridad + RAG + Gemini 2.0 Flash
+│   │   │   ├── chat/route.ts      # Gate de seguridad + RAG + Gemini 3.5 Flash Lite
 │   │   │   ├── health/route.ts    # Estado del sistema, modo activo y guards cargados
 │   │   │   └── ingest/route.ts    # Extracción PDF (unpdf) + chunking + pgvector
 │   │   ├── globals.css
