@@ -11,6 +11,13 @@
 </p>
 
 <p>
+  <a href="https://documind-rag-three.vercel.app/">
+    <img src="https://img.shields.io/badge/Live_Demo-Ver_en_Vercel-10B981?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo en Vercel" />
+  </a>
+</p>
+
+<p>
+  <a href="https://documind-rag-three.vercel.app/"><strong>🌐 Demo en Vivo</strong></a> •
   <a href="#-despliegue-en-vercel-demo-en-1-clic"><strong>🚀 Desplegar Demo</strong></a> •
   <a href="#-arquitectura-y-flujo-rag-seguro"><strong>🏗️ Arquitectura</strong></a> •
   <a href="#-modo-dual-demo-vs-live-rag"><strong>⚡ Modo Dual</strong></a> •
