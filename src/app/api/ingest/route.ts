@@ -7,9 +7,24 @@ import {
   isLiveRagConfigured,
 } from '@/lib/rag-engine';
 import { scanTextWithSecretGuards } from '@/lib/security-guard';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`ingest:${ip}`, 10, 60_000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          error: `Límite de ingesta alcanzado. Espera ${limit.retryAfterSec}s antes de indexar otro documento.`,
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(limit.retryAfterSec) },
+        }
+      );
+    }
+
     let title = '';
     let fileName = '';
     let rawText = '';

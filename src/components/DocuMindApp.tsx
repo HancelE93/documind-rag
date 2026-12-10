@@ -26,6 +26,54 @@ interface ChunkSource {
   similarity?: number;
 }
 
+/**
+ * Renders inline **bold** and `code` spans plus bullet lists without external deps.
+ */
+function FormattedText({ text }: { text: string }) {
+  const renderInline = (line: string) => {
+    const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return tokens.map((token, idx) => {
+      if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+        return (
+          <strong key={idx} className="font-semibold text-white">
+            {token.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+        return (
+          <code
+            key={idx}
+            className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-emerald-300"
+          >
+            {token.slice(1, -1)}
+          </code>
+        );
+      }
+      return <React.Fragment key={idx}>{token}</React.Fragment>;
+    });
+  };
+
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, i) => {
+        const trimmed = line.trim();
+        if (!trimmed) return <div key={i} className="h-1" />;
+        if (/^[-*]\s+/.test(trimmed)) {
+          return (
+            <div key={i} className="flex gap-2 pl-1">
+              <span className="text-emerald-400">•</span>
+              <span>{renderInline(trimmed.replace(/^[-*]\s+/, ''))}</span>
+            </div>
+          );
+        }
+        return <p key={i}>{renderInline(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 interface ActiveDoc {
   documentId: string;
   title: string;
@@ -567,7 +615,7 @@ export default function DocuMindApp() {
                     <Bot className="h-4 w-4" />
                   </div>
                   <div className="max-w-[85%] space-y-2.5 rounded-2xl rounded-tl-sm border border-white/10 bg-zinc-950/75 p-4 text-sm leading-relaxed text-zinc-100">
-                    <div className="whitespace-pre-wrap">{msg.content}</div>
+                    <FormattedText text={msg.content} />
 
                     {msg.sources && msg.sources.length > 0 && (
                       <details className="rounded-xl border border-white/10 bg-zinc-900/80 px-3 py-2 text-xs">

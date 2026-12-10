@@ -10,6 +10,7 @@ import {
   synthesizeDemoAnswer,
 } from '@/lib/rag-engine';
 import { scanTextWithSecretGuards } from '@/lib/security-guard';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 interface ChatRequestBody {
   question?: string;
@@ -20,6 +21,20 @@ interface ChatRequestBody {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = checkRateLimit(`chat:${ip}`, 25, 60_000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          error: `Demasiadas consultas seguidas. Intenta nuevamente en ${limit.retryAfterSec}s.`,
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(limit.retryAfterSec) },
+        }
+      );
+    }
+
     const body = (await req.json()) as ChatRequestBody;
     const question = (body.question ?? '').trim();
     const documentId = body.documentId ?? '';
